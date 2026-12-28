@@ -27,11 +27,11 @@ function Tabs() {
         tabBarStyle: {
           height: 75,
           borderTopColor: CORES.amareloDestaque,
-          borderTopWidth: 6,
+          borderTopWidth: 5
         },
-        tabBarItemStyle: {
-          width: 50,
+        tabBarItemStyle:{
           height: '100%',
+          overflow: 'hidden',
         },
       }}
     >

@@ -13,6 +13,7 @@ import { Funcionario } from '../../../database/schemas/funcionario';
 import { Reuniao } from '../../../database/schemas/reuniao';
 import { ParticipanteReuniao } from '../../../database/schemas/participante-reuniao';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
+import { showMessage } from 'react-native-flash-message';
 import { CORES } from '../../../core/theme/cores';
 import BackButton from '../../../core/components/back-button';
 import {useAudioRecorder,AudioModule,RecordingPresets,setAudioModeAsync} from 'expo-audio';
@@ -424,11 +425,23 @@ async function gerarTranscricaoEResumo(){
     setTranscricao(resul.transcricao)
     setResumo(resul.resumo)
 
+    showMessage({
+      message: 'Sucesso',
+      description: 'Transcrição e resumo gerados com sucesso!',
+      type: 'success',
+      duration: 3000,
+    });
   }
   catch(error){
-    Alert.alert('Erro', 'Não foi possível processar o áudio com a IA.');
-    console.error(error);
+    const mensagem = error instanceof Error ? error.message : 'Não foi possível processar o áudio com a IA.';
 
+    showMessage({
+      message: 'Erro ao processar áudio',
+      description: mensagem,
+      type: 'danger',
+      duration: 3000,
+    });
+    console.error(error);
   }
   finally{
     setProcessandoIA(false)

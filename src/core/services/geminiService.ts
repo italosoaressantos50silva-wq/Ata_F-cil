@@ -7,6 +7,21 @@ interface ResultadoIA {
     resumo: string;
 }
 
+function excecao(status : number): string{
+   if (status === 429) {
+    return 'Limite de uso da IA atingido. Aguarde alguns segundos e tente novamente.';
+  }
+  if (status === 503 || status === 500 || status === 504) {
+    return 'O servidor da IA está cheio no momento. Tente novamente em instantes.';
+  }
+  if (status === 401 || status === 403) {
+    return 'Falha de autenticação com o serviço de IA.';
+  }
+  if (status === 400) {
+    return 'O formato do áudio não é suportado ou os dados enviados são inválidos.';
+  }
+  return 'Não foi possível processar o áudio agora. Tente novamente mais tarde.';
+}
 export async function processarAudio(audioURI: string, memeType: string = 'audio/mp4'): Promise<ResultadoIA> {
 
     const URL_API = `https://generativelanguage.googleapis.com/upload/v1beta/files?key=${GEMINI_KEY}`;
@@ -20,7 +35,8 @@ export async function processarAudio(audioURI: string, memeType: string = 'audio
     });
 
     if (uploadResul.status < 200 || uploadResul.status >= 300) {
-        throw new Error(`Erro no upload (${uploadResul.status}): ${uploadResul.body}`);
+        throw new Error(excecao(uploadResul.status));
+
     }
 
     const uploadData = JSON.parse(uploadResul.body);
@@ -58,11 +74,11 @@ export async function processarAudio(audioURI: string, memeType: string = 'audio
 
     if(!response.ok) {
         const msgText = await response.text();
-        throw new Error(`Erro na IA (${response.status}): ${msgText}`)
+        throw new Error(excecao(response.status))
     }
 
     const resposta = await response.json();
-    const textJson = resposta.candidates?.[0]?.content?.parts?.[0].text
+    const textJson = resposta.candidates?.[0]?.content?.parts?.[0]?.text
 
     if (!textJson) {
 
